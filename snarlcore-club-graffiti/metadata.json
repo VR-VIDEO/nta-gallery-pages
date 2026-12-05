@@ -1,8 +1,10 @@
 {
   "gallery_title": "Snarlcore Club Graffiti",
   "gallery_description": "",
-  "last_updated": "2026-12-05T19:06:55Z",
-  "categories": [],
+  "last_updated": "2026-12-05T19:33:11Z",
+  "categories": [
+    "graffiti"
+  ],
   "images": [
     {
       "file_hash": "7d1320bf",
@@ -10,11 +12,12 @@
       "photographer": "",
       "artist": "",
       "description": "",
-      "category": "",
+      "category": "graffiti",
       "tags": [],
       "date": "",
       "kind": "image",
-      "slot": 1
+      "slot": 1,
+      "sort_order": 1
     },
     {
       "file_hash": "820cce81",
@@ -22,11 +25,12 @@
       "photographer": "",
       "artist": "",
       "description": "",
-      "category": "",
+      "category": "graffiti",
       "tags": [],
       "date": "",
       "kind": "image",
-      "slot": 2
+      "slot": 2,
+      "sort_order": 2
     },
     {
       "file_hash": "56e34b22",
@@ -34,11 +38,12 @@
       "photographer": "",
       "artist": "",
       "description": "",
-      "category": "",
+      "category": "graffiti",
       "tags": [],
       "date": "",
       "kind": "image",
-      "slot": 3
+      "slot": 3,
+      "sort_order": 3
     },
     {
       "file_hash": "789a8f8d",
@@ -46,11 +51,12 @@
       "photographer": "",
       "artist": "",
       "description": "",
-      "category": "",
+      "category": "graffiti",
       "tags": [],
       "date": "",
       "kind": "image",
-      "slot": 4
+      "slot": 4,
+      "sort_order": 4
     },
     {
       "file_hash": "e99c0c00",
@@ -58,11 +64,12 @@
       "photographer": "",
       "artist": "",
       "description": "",
-      "category": "",
+      "category": "graffiti",
       "tags": [],
       "date": "",
       "kind": "image",
-      "slot": 5
+      "slot": 5,
+      "sort_order": 5
     },
     {
       "file_hash": "8093310a",
@@ -70,11 +77,12 @@
       "photographer": "",
       "artist": "",
       "description": "",
-      "category": "",
+      "category": "graffiti",
       "tags": [],
       "date": "",
       "kind": "image",
-      "slot": 6
+      "slot": 6,
+      "sort_order": 6
     }
   ],
   "format": "nta-gallery",
