@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snarlcore Club Graffiti</title><style>
+body{margin:0;font:15px system-ui,sans-serif;background:#0f0f12;color:#eee}main{max-width:1300px;margin:0 auto;padding:28px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:18px}
+.c{background:#18181d;border-radius:10px;overflow:hidden;position:relative}.c img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#222}
+.m{padding:10px 12px}.t{font-weight:600}.s{font-size:12px;color:#8a8a96;margin-top:4px}
+.b{position:absolute;top:8px;left:8px;background:#ff2d8a;color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:5px;letter-spacing:.04em}
+a{color:#7fe0c0}</style></head>
+<body><main><h1 id="h">Snarlcore Club Graffiti</h1><p id="d"></p><section class="grid" id="g"></section></main>
+<script>
+fetch('metadata.json').then(r=>r.json()).then(m=>{
+  document.getElementById('d').textContent=m.gallery_description||'';
+  const g=document.getElementById('g');
+  for(const i of m.images){
+    const c=document.createElement('div');c.className='c';
+    const a=document.createElement('a');a.href='images/display/'+i.file_hash+'.jpg';
+    const img=document.createElement('img');img.loading='lazy';img.src='images/thumb/'+i.file_hash+'_thumb.jpg';img.alt=i.title||'';a.appendChild(img);c.appendChild(a);
+    if(i.kind==='graffiti'){const b=document.createElement('span');b.className='b';b.textContent='GRAFFITI';c.appendChild(b);}
+    const m2=document.createElement('div');m2.className='m';
+    const t=document.createElement('div');t.className='t';t.textContent=i.title||('Slot '+i.slot);m2.appendChild(t);
+    const s=document.createElement('div');s.className='s';s.textContent=[i.artist,i.category,i.date].filter(Boolean).join(' \u00b7 ');m2.appendChild(s);
+    if(i.art){const l=document.createElement('a');l.href=i.art;l.textContent='strokes (art.json)';l.className='s';m2.appendChild(l);}
+    c.appendChild(m2);g.appendChild(c);
+  }
+});
+</script></body></html>

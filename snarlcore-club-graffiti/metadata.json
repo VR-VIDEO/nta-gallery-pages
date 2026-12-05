@@ -1,0 +1,82 @@
+{
+  "gallery_title": "Snarlcore Club Graffiti",
+  "gallery_description": "",
+  "last_updated": "2026-12-05T19:06:55Z",
+  "categories": [],
+  "images": [
+    {
+      "file_hash": "7d1320bf",
+      "title": "b5a27007",
+      "photographer": "",
+      "artist": "",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "",
+      "kind": "image",
+      "slot": 1
+    },
+    {
+      "file_hash": "820cce81",
+      "title": "a9c64ec2",
+      "photographer": "",
+      "artist": "",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "",
+      "kind": "image",
+      "slot": 2
+    },
+    {
+      "file_hash": "56e34b22",
+      "title": "eb6d58f0",
+      "photographer": "",
+      "artist": "",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "",
+      "kind": "image",
+      "slot": 3
+    },
+    {
+      "file_hash": "789a8f8d",
+      "title": "3b944546",
+      "photographer": "",
+      "artist": "",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "",
+      "kind": "image",
+      "slot": 4
+    },
+    {
+      "file_hash": "e99c0c00",
+      "title": "61f327a7",
+      "photographer": "",
+      "artist": "",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "",
+      "kind": "image",
+      "slot": 5
+    },
+    {
+      "file_hash": "8093310a",
+      "title": "efc08fdd",
+      "photographer": "",
+      "artist": "",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "",
+      "kind": "image",
+      "slot": 6
+    }
+  ],
+  "format": "nta-gallery",
+  "format_version": 1
+}
