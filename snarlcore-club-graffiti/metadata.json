@@ -1,7 +1,7 @@
 {
   "gallery_title": "Snarlcore Club Graffiti",
   "gallery_description": "",
-  "last_updated": "2026-12-05T19:33:11Z",
+  "last_updated": "2026-12-05T23:40:48Z",
   "categories": [
     "graffiti"
   ],
@@ -83,6 +83,20 @@
       "kind": "image",
       "slot": 6,
       "sort_order": 6
+    },
+    {
+      "file_hash": "0f2d1d97",
+      "title": "Test",
+      "photographer": "Kita-Kitsune",
+      "artist": "Kita-Kitsune",
+      "description": "",
+      "category": "graffiti",
+      "tags": [],
+      "date": "2026-12-05",
+      "kind": "graffiti",
+      "slot": 7,
+      "sort_order": 7,
+      "art": "art/0f2d1d97.json"
     }
   ],
   "format": "nta-gallery",
