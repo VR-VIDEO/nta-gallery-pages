@@ -1,7 +1,7 @@
 {
   "gallery_title": "Snarlcore Club Graffiti",
   "gallery_description": "",
-  "last_updated": "2026-12-06T01:02:38Z",
+  "last_updated": "2026-12-06T21:28:33Z",
   "categories": [
     "graffiti"
   ],
@@ -13,7 +13,9 @@
       "artist": "StarWeaver",
       "description": "",
       "category": "graffiti",
-      "tags": [],
+      "tags": [
+        "png"
+      ],
       "date": "",
       "kind": "image",
       "slot": 1,
@@ -26,7 +28,9 @@
       "artist": "Bunni",
       "description": "",
       "category": "graffiti",
-      "tags": [],
+      "tags": [
+        "png"
+      ],
       "date": "",
       "kind": "image",
       "slot": 2,
@@ -39,7 +43,9 @@
       "artist": "",
       "description": "",
       "category": "graffiti",
-      "tags": [],
+      "tags": [
+        "png"
+      ],
       "date": "",
       "kind": "image",
       "slot": 3,
@@ -52,7 +58,9 @@
       "artist": "",
       "description": "",
       "category": "graffiti",
-      "tags": [],
+      "tags": [
+        "png"
+      ],
       "date": "",
       "kind": "image",
       "slot": 4,
@@ -65,7 +73,9 @@
       "artist": "Kiara",
       "description": "",
       "category": "graffiti",
-      "tags": [],
+      "tags": [
+        "png"
+      ],
       "date": "",
       "kind": "image",
       "slot": 5,
@@ -78,7 +88,9 @@
       "artist": "DiscoSnail",
       "description": "",
       "category": "graffiti",
-      "tags": [],
+      "tags": [
+        "png"
+      ],
       "date": "",
       "kind": "image",
       "slot": 6,
@@ -86,13 +98,13 @@
     },
     {
       "file_hash": "0f2d1d97",
-      "title": "Test",
-      "photographer": "Kita-Kitsune",
-      "artist": "Kita-Kitsune",
+      "title": "Art Rebels Wanted",
+      "photographer": "NTA",
+      "artist": "NTA",
       "description": "",
       "category": "graffiti",
       "tags": [],
-      "date": "2026-12-05",
+      "date": "2026-12-06",
       "kind": "graffiti",
       "slot": 7,
       "sort_order": 7,
@@ -100,17 +112,31 @@
     },
     {
       "file_hash": "68ec83e6",
-      "title": "test2",
-      "photographer": "Kita-Kitsune",
-      "artist": "Kita-Kitsune",
+      "title": "The finish menu",
+      "photographer": "NTA",
+      "artist": "NTA",
       "description": "",
       "category": "",
       "tags": [],
-      "date": "2026-12-05",
+      "date": "2026-12-06",
       "kind": "graffiti",
       "slot": 8,
       "sort_order": 8,
       "art": "art/68ec83e6.json"
+    },
+    {
+      "file_hash": "b79116a4",
+      "title": "Lifetime VIP",
+      "photographer": "NTA",
+      "artist": "NTA",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "2026-12-06",
+      "kind": "graffiti",
+      "slot": 9,
+      "sort_order": 9,
+      "art": "art/b79116a4.json"
     }
   ],
   "format": "nta-gallery",
