@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snarlcore Club Graffiti</title><style>
+body{margin:0;font:15px system-ui,sans-serif;background:#0b0b0e;color:#eee}main{max-width:1600px;margin:0 auto;padding:22px 18px}
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#141418;touch-action:pan-y;cursor:crosshair}
+h1{margin:6px 0 2px;font-size:26px}.s{color:#9a9aa6;font-size:13px}a{color:#7fe0c0;text-decoration:none;margin-right:14px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;margin:12px 0}#err{color:#ff7a90}</style></head>
+<body><main><a href="index.html">&larr; Snarlcore Club Graffiti</a>
+<h1 id="t">Graffiti</h1><div class="s" id="m"></div>
+<div class="bar s">Move the mouse (or your finger) over the wall: chrome, holo and glitter react; neon pulses to a beat.</div>
+<canvas id="c" aria-label="Graffiti piece"></canvas><p id="err"></p>
+<div class="bar s"><a id="art" href="#">art.json</a><a id="img" href="#">still image</a><a href="https://github.com/VR-VIDEO/nta-gallery-pages/releases/latest">NTA Graffiti Exporter (send your own wall)</a></div>
+</main>
+<script src="../assets/graffiti-viewer.js"></script>
+<script>
+const h=(location.hash||'').slice(1).replace(/[^0-9a-f]/gi,'');
+const err=e=>{document.getElementById('err').textContent='Could not show this piece: '+e.message;};
+if(!h)err(new Error('no piece selected'));else{
+  document.getElementById('art').href='art/'+h+'.json';document.getElementById('img').href='images/display/'+h+'.jpg';
+  fetch('metadata.json').then(r=>r.json()).then(m=>{const i=(m.images||[]).find(x=>x.file_hash===h);if(!i)return;
+    document.getElementById('t').textContent=i.title||'Graffiti';document.title=(i.title||'Graffiti')+' · Snarlcore Club Graffiti';
+    document.getElementById('m').textContent=[i.artist?'by '+i.artist:'',i.date].filter(Boolean).join(' · ');}).catch(()=>{});
+  fetch('art/'+h+'.json').then(r=>{if(!r.ok)throw new Error('art '+r.status);return r.json();})
+    .then(a=>NtaGraffitiViewer.show(document.getElementById('c'),a)).catch(err);
+}
+</script></body></html>

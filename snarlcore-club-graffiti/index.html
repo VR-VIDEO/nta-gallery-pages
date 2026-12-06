@@ -13,13 +13,13 @@ fetch('metadata.json').then(r=>r.json()).then(m=>{
   const g=document.getElementById('g');
   for(const i of m.images){
     const c=document.createElement('div');c.className='c';
-    const a=document.createElement('a');a.href='images/display/'+i.file_hash+'.jpg';
+    const a=document.createElement('a');a.href=i.kind==='graffiti'&&i.art?'view.html#'+i.file_hash:'images/display/'+i.file_hash+'.jpg';
     const img=document.createElement('img');img.loading='lazy';img.src='images/thumb/'+i.file_hash+'_thumb.jpg';img.alt=i.title||'';a.appendChild(img);c.appendChild(a);
     if(i.kind==='graffiti'){const b=document.createElement('span');b.className='b';b.textContent='GRAFFITI';c.appendChild(b);}
     const m2=document.createElement('div');m2.className='m';
     const t=document.createElement('div');t.className='t';t.textContent=i.title||('Slot '+i.slot);m2.appendChild(t);
     const s=document.createElement('div');s.className='s';s.textContent=[i.artist,i.category,i.date].filter(Boolean).join(' \u00b7 ');m2.appendChild(s);
-    if(i.art){const l=document.createElement('a');l.href=i.art;l.textContent='strokes (art.json)';l.className='s';m2.appendChild(l);}
+    if(i.art){const l=document.createElement('a');l.href='view.html#'+i.file_hash;l.textContent='▶ live view (chrome, glitter, holo, neon)';l.className='s';m2.appendChild(l);}
     c.appendChild(m2);g.appendChild(c);
   }
 });
