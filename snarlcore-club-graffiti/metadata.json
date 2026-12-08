@@ -1,7 +1,7 @@
 {
   "gallery_title": "Snarlcore Club Graffiti",
   "gallery_description": "",
-  "last_updated": "2026-12-06T21:28:33Z",
+  "last_updated": "2026-12-07T21:23:32Z",
   "categories": [
     "graffiti"
   ],
@@ -137,6 +137,34 @@
       "slot": 9,
       "sort_order": 9,
       "art": "art/b79116a4.json"
+    },
+    {
+      "file_hash": "dc12e4c3",
+      "title": "test1",
+      "photographer": "Sky1a",
+      "artist": "Sky1a",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "2026-12-07",
+      "kind": "graffiti",
+      "slot": 10,
+      "sort_order": 10,
+      "art": "art/dc12e4c3.json"
+    },
+    {
+      "file_hash": "4da4e27f",
+      "title": "Kita",
+      "photographer": "StarWeaver16837",
+      "artist": "StarWeaver16837",
+      "description": "",
+      "category": "",
+      "tags": [],
+      "date": "2026-12-07",
+      "kind": "graffiti",
+      "slot": 11,
+      "sort_order": 11,
+      "art": "art/4da4e27f.json"
     }
   ],
   "format": "nta-gallery",
