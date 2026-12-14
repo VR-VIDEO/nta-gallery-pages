@@ -373,11 +373,14 @@
   const FS = `precision highp float;
 varying vec2 uv;
 uniform sampler2D uPaint,uFin,uGlow,uSurf;uniform float uUseSurf,uBlend,uSurfMean;uniform vec2 uSurfTx;
-uniform vec3 uView;uniform float uTime,uPulse,uFlake;uniform vec2 uMetres;uniform vec4 uHolo;uniform float uHoloScale,uPx;
+uniform vec3 uView,uCam;uniform float uTime,uPulse,uFlake;uniform vec2 uMetres;uniform vec4 uHolo;uniform float uHoloScale,uPx;
 float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+1.),f.x),f.y);}
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
+// holo phase per paint colour: its hue, weighted by saturation (as the world shader)
+float holoPhase(vec3 q){float mx=max(q.r,max(q.g,q.b)),dd=mx-min(q.r,min(q.g,q.b)),e=max(dd,1e-4);
+ float h=mx==q.r?(q.g-q.b)/e:(mx==q.g?(q.b-q.r)/e+2.:(q.r-q.g)/e+4.);return fract(h/6.)*smoothstep(.15,.5,dd/max(mx,1e-4));}
 vec3 hue(float h){return clamp(abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.);}
 vec3 chromeEnv(vec3 r){
  vec3 env=mix(vec3(.015,.015,.02),vec3(.3,.34,.42),smoothstep(-.1,.6,r.y));
@@ -413,7 +416,9 @@ void main(){
   pc+=(lw-lb)*.35*uBlend;}
  vec3 col=mix(wall,pc,a);vec3 emit=vec3(0.);
  vec4 f=texture2D(uFin,tuv)*a;
- vec3 view=normalize(uView);
+ // uCam (video maker): a camera in front of the wall (x, y in wall metres, y up; z = distance). Each pixel is lit
+ // from where it sits relative to that camera, so chrome, holo and glitter move as the camera pans and zooms.
+ vec3 view=uCam.z>0.?normalize(vec3((uCam.xy-vec2(uv.x,1.-uv.y)*uMetres)/uCam.z,1.)+vec3(uView.xy*.35,0.)):normalize(uView);
  if(f.b>.001){
   vec3 N=vec3(0.,0.,1.);vec3 R=reflect(-view,N);
   vec2 pu=vec2(uv.x,1.-uv.y);
@@ -424,7 +429,7 @@ void main(){
  if(f.a>.001){
   vec2 mp=vec2(uv.x,1.-uv.y)*uMetres*uHoloScale;
   float foil=sin(mp.x*1.3+sin(mp.y*.9)*2.2)*.5+sin(mp.y*1.7-mp.x*.6)*.5;
-  float h=dot(view,vec3(.6,.8,.3))*1.7*uHolo.z+(uv.x*3.1+(1.-uv.y)*1.9)*uHolo.y+foil*uHolo.w+uTime*.06;
+  float h=dot(view,vec3(.6,.8,.3))*1.7*uHolo.z+(uv.x*3.1+(1.-uv.y)*1.9)*uHolo.y+foil*uHolo.w+uTime*.06+holoPhase(paint.rgb);
   float far=clamp(uHoloScale*uPx*uHolo.w*6.-.1,0.,1.);
   vec3 hc=mix(hue(fract(h)),mix(hue(fract(h-foil*uHolo.w)),paint.rgb*.45+.4,.6),far);
   vec3 holo=mix(paint.rgb,hc,uHolo.x);col=mix(col,holo,f.a);emit+=holo*f.a*.3*uHolo.x/.65;}
@@ -495,7 +500,7 @@ void main(){
     const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
     if (!gl) {
       fallback2d(canvas, r);
-      return { stop: () => {}, update: (nr) => fallback2d(canvas, nr), setSurface: () => {}, setBlend: () => {}, setHolo: () => {}, draw: () => {} };
+      return { stop: () => {}, update: (nr) => fallback2d(canvas, nr), setSurface: () => {}, setBlend: () => {}, setHolo: () => {}, setCamera: () => {}, draw: () => {} };
     }
     const prog = gl.createProgram();
     gl.attachShader(prog, shader(gl, gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl, gl.FRAGMENT_SHADER, FS));
@@ -523,7 +528,7 @@ void main(){
     // Holo foil, as SnarlGraffitiWall.shader: x colour amount, y rainbow bands across the wall, z shift with the view
     // angle, w fine foil pattern (blends to a pearly sheen when too small to see). Old look: .65, 1, 1, 0.
     const uHolo = gl.getUniformLocation(prog, "uHolo");
-    const holo = { amount: 0.5, bands: 0.3, view: 1.5, detail: 0.45 };
+    const holo = { amount: 0.65, bands: 1, view: 1, detail: 0 };   // the original holo (same as the world shader)
     function setHolo(v) {
       if (typeof v === "number") v = { amount: v };
       Object.assign(holo, v || {});
@@ -558,6 +563,10 @@ void main(){
     gl.uniform1f(gl.getUniformLocation(prog, "uPx"), r.metresU / Math.max(1, canvas.clientWidth || r.W));   // metres per screen pixel
     // flakes across an 8 m wall: the world uses 1400 (seen up close); on a web page about 1 flake per 5 screen px
     gl.uniform1f(gl.getUniformLocation(prog, "uFlake"), Math.max(250, Math.min(1400, (canvas.clientWidth || 1200) / 5 * 8 / r.metresU)));
+    // setCamera({ x, y, dist }) in wall metres (y up), or null: back to the whole-wall view (pointer / sway)
+    const uCam = gl.getUniformLocation(prog, "uCam");
+    function setCamera(c) { gl.useProgram(prog); if (c && c.dist > 0) gl.uniform3f(uCam, +c.x, +c.y, +c.dist); else gl.uniform3f(uCam, 0, 0, 0); }
+    setCamera(null);
     const uView = gl.getUniformLocation(prog, "uView"), uTime = gl.getUniformLocation(prog, "uTime"), uPulse = gl.getUniformLocation(prog, "uPulse");
     gl.viewport(0, 0, r.W, r.H);
     function upload(unit, tex, w, h, data) {
@@ -596,7 +605,7 @@ void main(){
     }
     function frame(now) { if (!run) return; draw(now / 1000); requestAnimationFrame(frame); }
     if (!opts.manual) requestAnimationFrame(frame);
-    return { stop: () => { run = false; }, update, setSurface, setBlend, setHolo, draw };
+    return { stop: () => { run = false; }, update, setSurface, setBlend, setHolo, setCamera, draw };
   }
 
   // ------------------------------------------------------------------ cardboard + spray overlay (2D canvas)
@@ -829,6 +838,7 @@ void main(){
         setSurface: (img) => stage.setSurface(img),
         setBlend: (v) => stage.setBlend(v),
         setHolo: (v) => stage.setHolo(v),
+        setCamera: (c) => stage.setCamera(c),
         draw: (t) => stage.draw(t),
         stop() { alive = false; stage.stop(); },
       };
