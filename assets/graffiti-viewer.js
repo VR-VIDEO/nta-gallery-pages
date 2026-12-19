@@ -309,10 +309,48 @@
     if ((c & 0x43000000) !== 0x40000000) return 0;
     const code = (c >>> 16) & 7;
     const id = (c >>> 8) & 255;
-    if (code === 1 && id >= 16) return id;
+    if (code === 1 && (c >>> 31)) return 16;
+    if (code === 1 && id >= 17) return id;
     if (code < 4) return 0;
     const brush = 8 + (code & 3) + ((c >>> 29) & 4);
-    return brush === 15 ? 0 : brush;
+    return brush;
+  }
+  function sampleRGB(b,c) {
+    const id = artistId(c);
+    if (id===15) return null;
+    if (id===16) return [0,4,8].map(q=>Math.round(8.5*(((b>>>q)&15)+((b>>>(q+12))&15))));
+    return [b&255,(b>>>8)&255,(b>>>16)&255];
+  }
+  // Walk from destination towards source so taps cannot read a pixel already updated.
+  function wetStroke(st,x0,x1,y0,y1,ax,ay,bx,by,r,strength) {
+    const {W,H,ppm,A,R,G,B,F}=st;
+    const dx=bx-ax,dy=by-ay, scale=Math.min(.96,1.32*r/Math.max(.0001,Math.hypot(dx,dy)));
+    const sx=dx>0?-1:1, sy=dy>0?-1:1;
+    const near=new Float64Array(8), far=new Float64Array(8);
+    function tap(x,y,out) {
+      x=clamp(x,0,W-1);y=clamp(y,0,H-1);
+      const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+      out.fill(0);
+      for(let q=0;q<4;q++){
+        const j=(H-1-Math.min(H-1,iy+(q>>1)))*W+Math.min(W-1,ix+(q&1));
+        const w=(q&1?fx:1-fx)*(q&2?fy:1-fy);
+        out[0]+=w*A[j];out[1]+=w*R[j];out[2]+=w*G[j];out[3]+=w*B[j];
+        for(let ch=0;ch<4;ch++)out[4+ch]+=w*F[4*j+ch];
+      }
+    }
+    for(let y=sy>0?y0:y1;y>=y0&&y<=y1;y+=sy) for(let x=sx>0?x0:x1;x>=x0&&x<=x1;x+=sx){
+      const w=1-smooth(.12,1,capsule((x+.5)/ppm,(y+.5)/ppm,ax,ay,bx,by)/Math.max(.002,r));
+      if(w<=0)continue;
+      const mx=dx*scale*w*ppm,my=dy*scale*w*ppm,j=(H-1-y)*W+x;
+      tap(x-.45*mx,y-.45*my,near);tap(x-mx,y-my,far);
+      const k=w*strength*.94,old=A[j]*(1-k),n=k*.32*near[0],f=k*.68*far[0];
+      A[j]=old+n+f;
+      const inv=1/Math.max(.00001,A[j]);
+      R[j]=(R[j]*old+near[1]*n+far[1]*f)*inv;
+      G[j]=(G[j]*old+near[2]*n+far[2]*f)*inv;
+      B[j]=(B[j]*old+near[3]*n+far[3]*f)*inv;
+      for(let ch=0;ch<4;ch++)F[4*j+ch]=F[4*j+ch]*(1-k)+k*(.32*near[4+ch]+.68*far[4+ch]);
+    }
   }
   function rasterBegin(w, maxEdge) {
     const mu = Math.max(0.01, w.wMm / 1000), mv = Math.max(0.01, w.hMm / 1000);
@@ -322,7 +360,7 @@
       const c = w.c[i], kind = (c >>> 24) & 3;
       if (kind >= 2 || (((c >>> 30) & 1) && !artistId(c))) continue;
       const e = (c & 0xff) * 0.002 * 1.6 + 0.002, extra = kind === 1 ? ((c >>> 8) & 0xff) * 0.004 : 0.01;
-      area += (2 * e + 0.01) * (2 * e + extra);
+      area += (2 * e + 0.01) * (2 * e + extra) * (artistId(c)===15?8:1);
     }
     const budget = 80e6;
     if (area * ppm * ppm > budget) ppm = Math.max(20, Math.sqrt(budget / area));
@@ -379,7 +417,7 @@
       let card = null;   // the card masking this sample (never a drip)
       if (!drip && !artist) card = pendS[can] || (((c >>> 31) & 1) ? lastS[can] : null);   // bit 31 REUSE: the can's last frame
       pendS[can] = null;
-      if (inkA <= 0.0001) continue;
+      if (artist !== 15 && inkA <= 0.0001) continue;
       const u = ((a & 0xffff) / 65535) * mu, v = (((a >>> 16) & 0xffff) / 65535) * mv;
       const nozzle = artist || ((c >>> 16) & 7), finish = (c >>> 19) & 7;
       const erase = ((c >>> 22) & 1) === 1, connect = ((c >>> 23) & 1) === 1;
@@ -387,8 +425,9 @@
       let au = u, av = v, prm;
       if (drip) prm = ang * 0.004;
       else {
-        prm = artist >= 16 ? 0 : (ang / 256) * Math.PI * 2;
+        prm = artist > 16 ? 0 : (ang / 256) * Math.PI * 2;
         if (connect && lastOk[can] && (artist || nozzle <= 2)) { au = lastU[can]; av = lastV[can]; }
+        if (artist===15) { au=(b&65535)*mu/65535; av=(b>>>16)*mv/65535; }
         lastU[can] = u; lastV[can] = v; lastOk[can] = 1;
       }
       const sn = Math.sin(prm), cs = Math.cos(prm);
@@ -401,12 +440,23 @@
       const x0 = Math.max(0, Math.floor(loU * ppm)), x1 = Math.min(W - 1, Math.ceil(hiU * ppm));
       const y0 = Math.max(0, Math.floor(loV * ppm)), y1 = Math.min(H - 1, Math.ceil(hiV * ppm));
       if (x0 > x1 || y0 > y1) continue;
-      const ir = (b & 0xff) / 255, ig = ((b >>> 8) & 0xff) / 255, ib = ((b >>> 16) & 0xff) / 255;
+      if (artist===15) { wetStroke(st,x0,x1,y0,y1,au,av,u,v,radius,ang/255); continue; }
+      let ir = (b & 0xff) / 255, ig = ((b >>> 8) & 0xff) / 255, ib = ((b >>> 16) & 0xff) / 255;
       const oh = [finish === 1 ? 1 : 0, finish === 2 ? 1 : 0, finish === 3 ? 1 : 0, finish === 4 ? 1 : 0];
       for (let py = y0; py <= y1; py++) {
         const pv = (py + 0.5) / ppm, row = (H - 1 - py) * W;        // row 0 = top of the wall
         for (let px = x0; px <= x1; px++) {
-          const cov = tilted ? tiltCoverage((px + 0.5) / ppm, pv, au, av, u, v, radius, prm, nozzle, connect, sn, cs, tc, ts, tn, tf, sm)
+          let cov;
+          if (artist===16) {
+            const off=.39*radius,pu=(px+.5)/ppm;
+            const l=1-smooth(.12,.68,capsule(pu+cs*off,pv+sn*off,au,av,u,v)/Math.max(radius,.00001));
+            const h=1-smooth(.12,.68,capsule(pu-cs*off,pv-sn*off,au,av,u,v)/Math.max(radius,.00001));
+            const mix=h/Math.max(.00001,l+h);
+            ir=((b&15)*(1-mix)+((b>>>12)&15)*mix)/15;
+            ig=(((b>>>4)&15)*(1-mix)+((b>>>16)&15)*mix)/15;
+            ib=(((b>>>8)&15)*(1-mix)+((b>>>20)&15)*mix)/15;
+            cov=l+h-l*h;
+          } else cov = tilted ? tiltCoverage((px + 0.5) / ppm, pv, au, av, u, v, radius, prm, nozzle, connect, sn, cs, tc, ts, tn, tf, sm)
             : coverage((px + 0.5) / ppm, pv, au, av, u, v, radius, prm, nozzle, drip, connect, sn, cs, dx, dy, sm);
           let k = clamp(inkA * cov, 0, 1);
           if (k <= 0.0001) continue;
@@ -968,5 +1018,5 @@ void main(){
     });
   }
 
-  window.NtaGraffitiViewer = { artistId, show, player, decode, raster, rasterBegin, rasterStep, rasterPack, rasterReset, ready, loadBrushes, loadStencils, overlay };
+  window.NtaGraffitiViewer = { artistId, sampleRGB, show, player, decode, raster, rasterBegin, rasterStep, rasterPack, rasterReset, ready, loadBrushes, loadStencils, overlay };
 })();
