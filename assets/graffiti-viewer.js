@@ -136,7 +136,7 @@
   }
   function artistTip(px,py,ax,ay,bx,by,r,sn,cs,nozzle) {
       if (nozzle>=17 && nozzle<=28) {
-          const id=nozzle-17, sx=96*(id%4)+clamp(47.5+48*(px-bx)/r,0,94.9999), sy=96*(id>>2)+clamp(47.5+48*(py-by)/r,0,94.9999);
+          const id=nozzle-17, sx=96*(id%4)+clamp(47.5+48*((px-bx)*cs+(py-by)*sn)/r,0,94.9999), sy=96*(id>>2)+clamp(47.5+48*((py-by)*cs-(px-bx)*sn)/r,0,94.9999);
           const ix=Math.floor(sx), iy=Math.floor(sy), off=iy*384+ix, fx=sx-ix, fy=sy-iy, a=stampPixels;
           return ((a.charCodeAt(off)*(1-fx)+a.charCodeAt(off+1)*fx)*(1-fy)+(a.charCodeAt(off+384)*(1-fx)+a.charCodeAt(off+385)*fx)*fy)/255;
       }
@@ -311,6 +311,79 @@
           const tooth = smooth(.37,.69,.65*fine+.35*coarse);
           return (1.0-smooth(.27,1.0,d))*smooth(.16,.81,.49*patch+.51*coarse)*tooth*.58;
       }
+      if (nozzle == 40) { // Pencil Open Roll
+          const vx = bx-ax;
+          const vy = by-ay;
+          const span = Math.sqrt(vx*vx+vy*vy);
+          const x = px-ax;
+          const y = py-ay;
+          const t = clamp((x*vx+y*vy)/Math.max(span*span,.0000000001),0.0,1.0);
+          const qx = (x-t*vx)/r;
+          const qy = (y-t*vy)/r;
+          const d = Math.sqrt(qx*qx+qy*qy);
+          const pitch = Math.max(.0024,Math.min(.0048,r*.031));
+          const fine = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.8+((py-by)*cs-(px-bx)*sn+by)*.6)/pitch,(((py-by)*cs-(px-bx)*sn+by)*.8-((px-bx)*cs+(py-by)*sn+bx)*.6)/pitch);
+          const coarse = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.96-((py-by)*cs-(px-bx)*sn+by)*.28)/(pitch*1.8)+13.0,(((py-by)*cs-(px-bx)*sn+by)*.96+((px-bx)*cs+(py-by)*sn+bx)*.28)/(pitch*1.8)+5.0);
+          return (1.0-smooth(.08,.29,d))*smooth(.17,.73,.7*fine+.3*coarse)*.84;
+      }
+      if (nozzle == 41) { // Bristle Open Roll
+          const vx = bx-ax;
+          const vy = by-ay;
+          const span = Math.sqrt(vx*vx+vy*vy);
+          const x = px-ax;
+          const y = py-ay;
+          const t = clamp((x*vx+y*vy)/Math.max(span*span,.0000000001),0.0,1.0);
+          const qx = (x-t*vx)/r;
+          const qy = (y-t*vy)/r;
+          const d = Math.sqrt(qx*qx+qy*qy);
+          const crossTip = (qy*vx-qx*vy)/Math.max(span,.00001);
+          const lane = qy*cs-qx*sn;
+          const pitch = Math.max(.0024,Math.min(.0048,r*.031));
+          const fine = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.8+((py-by)*cs-(px-bx)*sn+by)*.6)/pitch,(((py-by)*cs-(px-bx)*sn+by)*.8-((px-bx)*cs+(py-by)*sn+bx)*.6)/pitch);
+          const coarse = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.96-((py-by)*cs-(px-bx)*sn+by)*.28)/(pitch*1.8)+13.0,(((py-by)*cs-(px-bx)*sn+by)*.96+((px-bx)*cs+(py-by)*sn+bx)*.28)/(pitch*1.8)+5.0);
+          const fibers = (1.0-smooth(.015,.047,Math.abs(lane+.74)))+.85*(1.0-smooth(.027,.081,Math.abs(lane+.52)))+(1.0-smooth(.009,.036,Math.abs(lane+.37)))+.8*(1.0-smooth(.04,.108,Math.abs(lane+.14)))+(1.0-smooth(.01,.046,Math.abs(lane-.056)))+.74*(1.0-smooth(.023,.069,Math.abs(lane-.24)))+(1.0-smooth(.04,.093,Math.abs(lane-.48)))+.7*(1.0-smooth(.01,.04,Math.abs(lane-.71)));
+          const cell = Math.max(.003,Math.min(.013,r*.125));
+          const patch = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.6-((py-by)*cs-(px-bx)*sn+by)*.8)/cell,(((py-by)*cs-(px-bx)*sn+by)*.6+((px-bx)*cs+(py-by)*sn+bx)*.8)/cell);
+          return (1.0-smooth(.52,1.0,d))*fibers*smooth(.28,.69,.52*fine+.26*coarse+.22*patch);
+      }
+      if (nozzle == 42) { // Dry Open Roll
+          const vx = bx-ax;
+          const vy = by-ay;
+          const span = Math.sqrt(vx*vx+vy*vy);
+          const x = px-ax;
+          const y = py-ay;
+          const t = clamp((x*vx+y*vy)/Math.max(span*span,.0000000001),0.0,1.0);
+          const qx = (x-t*vx)/r;
+          const qy = (y-t*vy)/r;
+          const d = Math.sqrt(qx*qx+qy*qy);
+          const crossTip = (qy*vx-qx*vy)/Math.max(span,.00001);
+          const lane = qy*cs-qx*sn;
+          const tuft = (1.0-smooth(.07,.18,Math.abs(lane+.56)))+.82*(1.0-smooth(.075,.195,Math.abs(lane+.21)))+.98*(1.0-smooth(.085,.215,Math.abs(lane-.115)))+.74*(1.0-smooth(.05,.17,Math.abs(lane-.47)))+.43*(1.0-smooth(.02,.11,Math.abs(lane-.72)));
+          const pitch = Math.max(.0024,Math.min(.0048,r*.031));
+          const fine = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.8+((py-by)*cs-(px-bx)*sn+by)*.6)/pitch,(((py-by)*cs-(px-bx)*sn+by)*.8-((px-bx)*cs+(py-by)*sn+bx)*.6)/pitch);
+          const coarse = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.96-((py-by)*cs-(px-bx)*sn+by)*.28)/(pitch*1.8)+13.0,(((py-by)*cs-(px-bx)*sn+by)*.96+((px-bx)*cs+(py-by)*sn+bx)*.28)/(pitch*1.8)+5.0);
+          const cell = Math.max(.003,Math.min(.013,r*.125));
+          const patch = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.6-((py-by)*cs-(px-bx)*sn+by)*.8)/cell,(((py-by)*cs-(px-bx)*sn+by)*.6+((px-bx)*cs+(py-by)*sn+bx)*.8)/cell);
+          return (1.0-smooth(.4,1.0,d))*smooth(.41,.64,.56*patch+.44*coarse)*smooth(.15,.77,tuft)*smooth(.23,.72,fine);
+      }
+      if (nozzle == 43) { // Charcoal Open Roll
+          const vx = bx-ax;
+          const vy = by-ay;
+          const span = Math.sqrt(vx*vx+vy*vy);
+          const x = px-ax;
+          const y = py-ay;
+          const t = clamp((x*vx+y*vy)/Math.max(span*span,.0000000001),0.0,1.0);
+          const qx = (x-t*vx)/r;
+          const qy = (y-t*vy)/r;
+          const d = Math.sqrt(qx*qx+qy*qy);
+          const pitch = Math.max(.0024,Math.min(.0048,r*.031));
+          const fine = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.8+((py-by)*cs-(px-bx)*sn+by)*.6)/pitch,(((py-by)*cs-(px-bx)*sn+by)*.8-((px-bx)*cs+(py-by)*sn+bx)*.6)/pitch);
+          const coarse = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.96-((py-by)*cs-(px-bx)*sn+by)*.28)/(pitch*1.8)+13.0,(((py-by)*cs-(px-bx)*sn+by)*.96+((px-bx)*cs+(py-by)*sn+bx)*.28)/(pitch*1.8)+5.0);
+          const cell = Math.max(.003,Math.min(.013,r*.125));
+          const patch = artistGrain((((px-bx)*cs+(py-by)*sn+bx)*.6-((py-by)*cs-(px-bx)*sn+by)*.8)/cell,(((py-by)*cs-(px-bx)*sn+by)*.6+((px-bx)*cs+(py-by)*sn+bx)*.8)/cell);
+          const tooth = smooth(.37,.69,.65*fine+.35*coarse);
+          return (1.0-smooth(.27,1.0,d))*smooth(.16,.81,.49*patch+.51*coarse)*tooth*.58;
+      }
       return 0;
   }
 
@@ -384,11 +457,19 @@
   // ------------------------------------------------------------------ CPU raster: colour + finish mask
   // Split in steps so a timelapse can draw the samples a chunk at a time with exactly the same result:
   // rasterBegin (size + empty buffers), rasterStep (samples from..to-1), rasterPack (8-bit textures + neon glow).
+  function rollTag(c) {
+    const tag=(c>>>8)&255;
+    return (c & 0xc3070000)===0x40010000 && tag>=64 && tag<208 ? tag : 0;
+  }
   function artistId(c) {
     if ((c & 0x43000000) !== 0x40000000) return 0;
     const code = (c >>> 16) & 7;
     const id = (c >>> 8) & 255;
     if (code === 1 && (c >>> 31)) return 16;
+    if (rollTag(c)) {
+      const slot=(id-64)>>3;
+      return slot<12 ? 17+slot : slot<16 ? 28+slot : slot===16 ? 12 : 16;
+    }
     if (code === 1 && id >= 17) return id;
     if (code < 4) return 0;
     const brush = 8 + (code & 3) + ((c >>> 29) & 4);
@@ -438,7 +519,7 @@
     for (let i = 0; i < w.count; i++) {
       const c = w.c[i], kind = (c >>> 24) & 3;
       if (kind >= 2 || (((c >>> 30) & 1) && !artistId(c))) continue;
-      const e = (c & 0xff) * 0.002 * 1.6 + 0.002, extra = kind === 1 ? ((c >>> 8) & 0xff) * 0.004 : 0.01;
+      const e = ((c & 0xff)+(rollTag(c)>=192 ? 255 : 0)) * 0.002 * 1.6 + 0.002, extra = kind === 1 ? ((c >>> 8) & 0xff) * 0.004 : 0.01;
       area += (2 * e + 0.01) * (2 * e + extra) * (artistId(c)===15?8:1);
     }
     const budget = 80e6;
@@ -500,11 +581,12 @@
       const u = ((a & 0xffff) / 65535) * mu, v = (((a >>> 16) & 0xffff) / 65535) * mv;
       const nozzle = artist || ((c >>> 16) & 7), finish = (c >>> 19) & 7;
       const erase = ((c >>> 22) & 1) === 1, connect = ((c >>> 23) & 1) === 1;
-      const radius = (c & 0xff) * 0.002, ang = (c >>> 8) & 0xff;
+      const radius = ((c & 0xff)+(rollTag(c)>=192 ? 255 : 0)) * 0.002, ang = (c >>> 8) & 0xff;
       let au = u, av = v, prm;
       if (drip) prm = ang * 0.004;
       else {
-        prm = artist > 16 ? 0 : (ang / 256) * Math.PI * 2;
+        prm = rollTag(c) ? (((ang & 7)<<4) | ((a>>>14)&12) | (a&3))*Math.PI/64
+                         : artist > 16 ? 0 : (ang / 256) * Math.PI * 2;
         if (connect && lastOk[can] && (artist || nozzle <= 2)) { au = lastU[can]; av = lastV[can]; }
         if (artist===15) { au=(b&65535)*mu/65535; av=(b>>>16)*mv/65535; }
         lastU[can] = u; lastV[can] = v; lastOk[can] = 1;
